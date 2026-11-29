@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAC8UlEQVR42u3dsVEbURSGUfRGoQMCnDizI0I3QEwfbsEBIePQgVtwH47dAKEzCiAhoAAa8GhWEu/ef9nzFcC7oz1z34hAu7v69OVC+l/DRyA4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JDgEByCQ3AIDsEhOASH3lv7xrMfbj7UHPT178uMP/v467lm/s/fL1se0K7+JxjKTExSUmaiXcnYjow3Ob1RRv3pdZujl8X5K6SXRcsKGRuUccI8UTLK5hkblHHsVGkyyqbyVVZ9ODLXxvLZMtdGzWxjszKWTJgso2BC14rgUBSO/Dvl8Jz5d8rsOW0OwSE4BIfgEByCQ3AIDsEhOCQ4BIfgEByCQ3AIDsEhOASHBIfgEByCQ3AIDsEhOASH4JDgEByCQyvBMeldBWVzdr2r4NjmzWlzCA6l4ci/WQ5PmH+zTJ1w9H76yTLyfcyezbWiVhyZy2P5VJnLo2CqkfYkMudJ81EzT/ULANt/8/pMpu2/eV3JdKzr2bSf3rtCik9veHVo/RbxXtn14ZBvK4JDcAgOCQ7BoRPaN5798eePmoOe7u5n/Nnbb/9q5v/z+7rlATX8n6PMxCQlZSbalYztyHiT0xtl1J9etzl6WZy/QnpZtKyQsUEZJ8wTJaNsnrFBGcdOlSajbCpfZdWHI3NtLJ8tc23UzDY2K2PJhMkyCiZ0rQgOReHIv1MOz5l/p8ye0+YQHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfgEByCQ3BIcAgOwSE4BIfgEByCQ3AIDgkOwSE4tBIck95VUDZn17sKjm3enDaH4FAajvyb5fCE+TfL1AlH76efLCPfx+zZXCtqxZG5PJZPlbk8CqYaaU8ic540HzXzVL8AsP03r89k2v6b15VMx7qeTfvpvSuk+PSGV4fWbxHvlV0fDvm2IjgEh+CQ4BAcgkNwCA7BITgEh+AQHIJDgkNwCA7BITgEh+AQHIJDcEhwCA7BoSm9AmlR0NJh8dEsAAAAAElFTkSuQmCC">
 <meta name="apple-mobile-web-app-title" content="Блоки">
-<title>Блоки v0.13</title>
+<title>Блоки v0.14</title>
 <style>
 :root{--bg:#eef2f5;--fg:#1c2430;--cell:#d9e1e8;--panel:#e3e9ee;--w:min(92vw,50vh,520px);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a22;--fg:#e8edf2;--cell:#222c38;--panel:#1a222c;color-scheme:dark}}
@@ -138,6 +138,7 @@ input{-webkit-user-select:text;user-select:text}
 #opp{display:block;min-height:16px;line-height:16px}
 #bar{height:50px}
 #bar button{overflow:hidden;line-height:1.15}
+#fxc{position:fixed;inset:0;pointer-events:none;z-index:15}
 </style></head><body>
 <header><div><small>Рахунок</small><b id="score">0</b></div><div id="tbox" style="align-items:center"><small id="tl">Час гри</small><b id="time">0:00</b><small id="opp"></small></div><div id="bbox" style="align-items:flex-end"><small id="bsm">Рекорд</small><b id="best">0</b></div></header>
 <div id="goal"></div>
@@ -146,7 +147,7 @@ input{-webkit-user-select:text;user-select:text}
 <div id="bar"><button id="hint"></button><button id="undo"></button><button id="pauseBtn">⏸ Пауза</button><button id="snd">Звук: так</button><button id="menuBtn">Меню</button></div>
 <div id="pop"></div><div id="fx"></div>
 <div id="menu" class="ov"><div class="mcard">
-<div class="mtop"><h2>Блоки</h2><span class="ver">v0.13</span></div>
+<div class="mtop"><h2>Блоки</h2><span class="ver">v0.14</span></div>
 <div class="nmbox"><label class="nmw"><span>👤</span><input id="nm" maxlength="12" placeholder="Твоє ім’я"><button id="nmb">Зберегти</button></label><p id="nmi"></p></div>
 <div class="sec"><small>Складність</small><div class="seg" id="dsel"><button data-v="easy">Легко</button><button data-v="normal">Нормально</button><button data-v="hard">Складно</button></div><p id="dinfo"></p></div>
 <div class="sec"><small>Режим</small><div class="tiles" id="msel"><button data-v="classic"><i>♾️</i><b>Класичний</b><span>без обмежень</span></button><button data-v="timed"><i>⏱️</i><b>На час</b><span>60 секунд, рекорди</span></button><button data-v="stones"><i>🪨</i><b>З перешкодами</b><span>10 каменів на полі</span></button><button data-v="adv"><i>🗺️</i><b>Пригода</b><span>30 рівнів і ∞</span></button></div><p id="minfo"></p></div>
@@ -371,23 +372,68 @@ const tb=()=>cfg.m==='duel'||(cfg.m==='adv'&&!!LV[lv].tl);
 function clk(){el=t0?Math.floor((Date.now()-t0)/1000):0;const cd=cdOn();$('tl').textContent=cd?'Залишилось':'Час гри';$('time').textContent=cd?fmt(time):fmt(el);if(cfg.m!=='duel')$('opp').textContent=cd?'грає '+fmt(el):''}
 const bonusOn=()=>cfg.m==='adv'||(cfg.m==='duel'&&room&&room.bn);
 function tick(){time--;drawHud();if(time<=0)over('Час вийшов')}
-function giveBonus(){const k=['bomb','bolt','time'][Math.random()*3|0];bq.push(k);return k}
+const endless=()=>cfg.m==='adv'&&LV[lv].t==='endless';
+function giveBonus(){const a=endless()?['bomb','bolt']:['bomb','bolt','time'];const k=a[Math.random()*a.length|0];bq.push(k);return k}
 function runBq(done){if(!bq.length)return done();const k=bq.shift();autoBonus(k,()=>runBq(done))}
 function autoBonus(k,done){
+if(k==='time'&&endless())return done();
 if(k!=='time'){const gcl=cfg.m==='adv'?LV[lv].gc:null,gs=cfg.m==='adv'&&LV[lv].t==='stones',val=(r,c)=>{const v=g[r][c];return v?(v===6?(gs?6:3):(gcl!=null&&v-1===gcl?3:2)):0};
  let best=0,bt=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){let s=0;if(k==='bomb'){for(let i=r-1;i<=r+1;i++)for(let j=c-1;j<=c+1;j++)if(i>=0&&j>=0&&i<N&&j<N)s+=val(i,j)}else{for(let j=0;j<N;j++)s+=val(r,j);for(let i=0;i<N;i++)if(i!==r)s+=val(i,c)}
   if(s>best){best=s;bt=[[r,c]]}else if(s===best&&s>0)bt.push([r,c])}
  if(best>0){const[r,c]=bt[Math.random()*bt.length|0];return applyBonus(k,r,c,done)}}
+if(endless())return done();
 if(tb())time+=10;else extra+=3;tone(700,.15,'sine',.14);timeFx();drawHud();setTimeout(done,600)}
 function applyBonus(k,r,c,done){const set=new Set();if(k==='bomb'){for(let i=r-1;i<=r+1;i++)for(let j=c-1;j<=c+1;j++)if(i>=0&&j>=0&&i<N&&j<N)set.add(i*N+j)}else{for(let j=0;j<N;j++)set.add(r*N+j);for(let i=0;i<N;i++)set.add(i*N+c)}
-lock=true;let n=0;set.forEach(x=>{const v=g[x/N|0][x%N];if(v){n++;cells[x].classList.add('clr');cellFx(x,v===6?'stone':'pop',col(v))}});
-if(k==='bomb')boom(cells[r*N+c]);else zap(r,c);
-tone(k==='bomb'?160:900,.3,k==='bomb'?'sawtooth':'square',.12);shake();pop((k==='bomb'?'💣 Бомба! +':'⚡ Хрест! +')+n*2);
+lock=true;let n=0;set.forEach(x=>{const v=g[x/N|0][x%N];if(v){n++;cells[x].classList.add('clr')}});
+if(k==='bomb'){fxBomb(r,c,set);blast()}else{fxBolt(r,c,set);thunder()}shake();pop((k==='bomb'?'💣 Бомба! +':'⚡ Хрест! +')+n*2);
 setTimeout(()=>{const gcl=cfg.m==='adv'?LV[lv].gc:null;set.forEach(x=>{const rr=x/N|0,c2=x%N,v=g[rr][c2];if(v&&gcl!=null&&v<6&&v-1===gcl)cc++;g[rr][c2]=0});score+=n*2;lock=false;drawBoard();drawHud();done()},420)}
-function boom(el){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,b=document.createElement('b');ring(el,'#ff8a3d');b.className='boom';b.textContent='💥';b.style.left=x+'px';b.style.top=y+'px';$('fx').appendChild(b);setTimeout(()=>b.remove(),700);spawn(x,y,'fp','#ff8a3d',10);spawn(x,y,'fp','#ffd23f',8)}
-function zap(r,c){const br=bd.getBoundingClientRect(),cs=br.width/N,f=$('fx'),mk2=(cls,l,t,w,h)=>{const d=document.createElement('div');d.className='zl '+cls;d.style.cssText=`left:${l}px;top:${t}px;width:${w}px;height:${h}px`;f.appendChild(d);setTimeout(()=>d.remove(),600)};
-mk2('zh',br.left,br.top+(r+.5)*cs-3,br.width,6);mk2('zv',br.left+(c+.5)*cs-3,br.top,6,br.height);
-const b=document.createElement('b');b.className='boom';b.textContent='⚡';b.style.left=br.left+(c+.5)*cs+'px';b.style.top=br.top+(r+.5)*cs+'px';f.appendChild(b);setTimeout(()=>b.remove(),700)}
+const fxc=document.createElement('canvas');fxc.id='fxc';document.body.appendChild(fxc);const fx2=fxc.getContext('2d');
+let fp=[],fb=[],fflash=0,fdim=0,fraf=0,flast=0;
+function fxFit(){const d=Math.min(2,devicePixelRatio||1);fxc.width=Math.round(innerWidth*d);fxc.height=Math.round(innerHeight*d);fxc.style.width=innerWidth+'px';fxc.style.height=innerHeight+'px';fx2.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fxFit);fxFit();
+const rr=(a,b)=>a+Math.random()*(b-a);
+function fxGo(){if(!fraf){flast=performance.now();fraf=requestAnimationFrame(fxLoop)}}
+function jag(x1,y1,x2,y2,d,out){const L=Math.hypot(x2-x1,y2-y1);if(d<=0||L<6){out.push([x2,y2]);return}const mx=(x1+x2)/2,my=(y1+y2)/2,o=(Math.random()-.5)*L*.4,nx=-(y2-y1)/L,ny=(x2-x1)/L;jag(x1,y1,mx+nx*o,my+ny*o,d-1,out);jag(mx+nx*o,my+ny*o,x2,y2,d-1,out)}
+function bolt(x1,y1,x2,y2,w,br){const pts=[[x1,y1]];jag(x1,y1,x2,y2,6,pts);const res=[{pts,w}];
+if(br)for(let i=3;i<pts.length-3;i+=Math.floor(rr(3,8))){if(Math.random()<.6){const[bx,by]=pts[i],ang=Math.atan2(y2-y1,x2-x1)+rr(-1,1)*.95,len=Math.hypot(x2-x1,y2-y1)*rr(.12,.32),b2=[[bx,by]];jag(bx,by,bx+Math.cos(ang)*len,by+Math.sin(ang)*len,4,b2);res.push({pts:b2,w:w*.5})}}return res}
+function drawBolt(paths,a){fx2.save();fx2.globalCompositeOperation='lighter';fx2.lineJoin='round';fx2.lineCap='round';fx2.globalAlpha=a;
+for(const[m,col,blur]of[[9,'rgba(90,140,255,.35)',26],[3.4,'rgba(170,205,255,.8)',10],[1.25,'#ffffff',4]]){fx2.strokeStyle=col;fx2.shadowColor='#6a9cff';fx2.shadowBlur=blur;
+ for(const p of paths){fx2.lineWidth=p.w*m;fx2.beginPath();p.pts.forEach(([x,y],i)=>i?fx2.lineTo(x,y):fx2.moveTo(x,y));fx2.stroke()}}fx2.restore()}
+function sparkAt(x,y,n,sp,col){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=rr(sp*.3,sp);fp.push({k:'spark',x,y,px:x,py:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.15,l:rr(.35,.9),m:.9,d:0,col})}}
+function fxBolt(r,c,set){const br=bd.getBoundingClientRect(),cs=br.width/N,tx=br.left+(c+.5)*cs,ty=br.top+(r+.5)*cs,sx=tx+rr(-70,70);
+const make=()=>{const a=bolt(sx,-10,tx,ty,3,true);[[br.left-6,ty+rr(-10,10),2.2],[br.right+6,ty+rr(-10,10),2.2],[tx+rr(-10,10),br.bottom+6,2.2],[tx+rr(-10,10),br.top-6,2.2]].forEach(([x,y,w])=>a.push(...bolt(tx,ty,x,y,w,true)));return a};
+fb.push({t0:performance.now(),rj:0,life:480,make,paths:make()});fflash=.6;fdim=.62;
+sparkAt(tx,ty,22,520,'255,235,160');fp.push({k:'core',x:tx,y:ty,l:.3,m:.3,d:0,R:cs*1.5,col:'170,200,255'});
+set.forEach(x=>{const cx=br.left+((x%N)+.5)*cs,cy=br.top+((x/N|0)+.5)*cs;fp.push({k:'glow',x:cx,y:cy,w:cs,l:.45,m:.45,d:rr(0,.12),col:'190,215,255'})});fxGo()}
+function fxBomb(r,c,set){const br=bd.getBoundingClientRect(),cs=br.width/N,x=br.left+(c+.5)*cs,y=br.top+(r+.5)*cs;fflash=.7;fdim=.5;
+fp.push({k:'core',x,y,l:.28,m:.28,d:0,R:cs*2.2,col:'255,230,160'},{k:'ring',x,y,l:.6,m:.6,d:0,R:cs*4.6},{k:'ring',x,y,l:.45,m:.45,d:.05,R:cs*3});
+for(let i=0;i<30;i++){const a=Math.random()*6.283,v=rr(30,260)*cs/45;fp.push({k:'fire',x:x+Math.cos(a)*cs*.3,y:y+Math.sin(a)*cs*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,l:rr(.45,.95),m:.95,d:rr(0,.08),r0:cs*.3,r1:cs*rr(.8,1.3)})}
+for(let i=0;i<14;i++){const a=Math.random()*6.283;fp.push({k:'smoke',x:x+Math.cos(a)*cs*1.1,y:y+Math.sin(a)*cs*1.1,vx:Math.cos(a)*18,vy:-30-rr(0,30),l:rr(.9,1.5),m:1.5,d:rr(.1,.35),r0:cs*.4,r1:cs*rr(1.1,1.8)})}
+sparkAt(x,y,40,900,'255,200,90');
+set.forEach(k=>{const v=g[k/N|0][k%N],cx=br.left+((k%N)+.5)*cs,cy=br.top+((k/N|0)+.5)*cs;fp.push({k:'glow',x:cx,y:cy,w:cs,l:.4,m:.4,d:0,col:'255,170,70'});if(v)for(let i=0;i<2;i++){const a=Math.atan2(cy-y,cx-x)+rr(-.6,.6),s=rr(120,420);fp.push({k:'deb',x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-160,rot:rr(0,6),vr:rr(-9,9),sz:cs*rr(.12,.26),l:rr(.7,1.1),m:1.1,d:0,col:v===6?'#7f8995':col(v)})}});fxGo()}
+function fxLoop(t){const dt=Math.min(.05,(t-flast)/1000);flast=t;fx2.clearRect(0,0,innerWidth,innerHeight);fx2.globalAlpha=1;
+if(fdim>0){fx2.globalCompositeOperation='source-over';fx2.fillStyle=`rgba(6,10,28,${fdim})`;fx2.fillRect(0,0,innerWidth,innerHeight);fdim=Math.max(0,fdim-dt*1.1)}
+for(const p of fp){if(p.d>0){p.d-=dt;continue}p.l-=dt;if(p.vx!==undefined){p.x+=p.vx*dt;p.y+=p.vy*dt}if(p.k==='deb'||p.k==='spark'){p.vy+=(p.k==='deb'?1100:900)*dt;if(p.k==='deb')p.rot+=p.vr*dt}if(p.k==='fire')p.vy-=40*dt;if(p.k==='smoke'){p.vx*=.98;p.vy*=.98}}
+fp=fp.filter(p=>p.l>0);
+fx2.globalCompositeOperation='source-over';
+for(const p of fp){if(p.d>0)continue;const u=1-p.l/p.m;
+ if(p.k==='smoke'){const R=p.r0+(p.r1-p.r0)*u,gr=fx2.createRadialGradient(p.x,p.y,0,p.x,p.y,R);gr.addColorStop(0,`rgba(70,70,75,${.4*(1-u)})`);gr.addColorStop(1,'rgba(40,40,45,0)');fx2.fillStyle=gr;fx2.beginPath();fx2.arc(p.x,p.y,R,0,6.283);fx2.fill()}
+ else if(p.k==='deb'){fx2.save();fx2.translate(p.x,p.y);fx2.rotate(p.rot);fx2.globalAlpha=Math.min(1,p.l*3);fx2.fillStyle=p.col;fx2.fillRect(-p.sz,-p.sz,p.sz*2,p.sz*2);fx2.strokeStyle='rgba(0,0,0,.4)';fx2.strokeRect(-p.sz,-p.sz,p.sz*2,p.sz*2);fx2.restore()}}
+fx2.globalCompositeOperation='lighter';
+for(const p of fp){if(p.d>0)continue;const u=1-p.l/p.m;
+ if(p.k==='fire'){const R=p.r0+(p.r1-p.r0)*u,a=Math.pow(1-u,1.3)*.9,gr=fx2.createRadialGradient(p.x,p.y,0,p.x,p.y,R);gr.addColorStop(0,`rgba(255,240,180,${a})`);gr.addColorStop(.45,`rgba(255,120,20,${a*.75})`);gr.addColorStop(1,'rgba(120,20,0,0)');fx2.fillStyle=gr;fx2.beginPath();fx2.arc(p.x,p.y,R,0,6.283);fx2.fill()}
+ else if(p.k==='core'){const R=p.R*(.35+.65*u),a=1-u,gr=fx2.createRadialGradient(p.x,p.y,0,p.x,p.y,R);gr.addColorStop(0,`rgba(255,255,255,${a})`);gr.addColorStop(.4,`rgba(${p.col},${a*.8})`);gr.addColorStop(1,`rgba(${p.col},0)`);fx2.fillStyle=gr;fx2.beginPath();fx2.arc(p.x,p.y,R,0,6.283);fx2.fill()}
+ else if(p.k==='ring'){fx2.strokeStyle=`rgba(255,235,200,${(1-u)*.7})`;fx2.lineWidth=2+6*(1-u);fx2.beginPath();fx2.arc(p.x,p.y,p.R*Math.pow(u,.6),0,6.283);fx2.stroke()}
+ else if(p.k==='spark'){fx2.strokeStyle=`rgba(${p.col},${Math.min(1,p.l*3)})`;fx2.lineWidth=2;fx2.beginPath();fx2.moveTo(p.x-p.vx*.03,p.y-p.vy*.03);fx2.lineTo(p.x,p.y);fx2.stroke()}
+ else if(p.k==='glow'){const a=(1-u)*.65;fx2.fillStyle=`rgba(${p.col},${a})`;const w=p.w*.92;fx2.fillRect(p.x-w/2,p.y-w/2,w,w)}}
+const now=t;fb=fb.filter(b=>now-b.t0<b.life);
+for(const b of fb){const age=(now-b.t0)/b.life;if(now-b.rj>60){b.paths=b.make();b.rj=now}drawBolt(b.paths,(age<.2?1:1-age*.9)*(Math.random()<.2?.5:1))}
+if(fflash>0){fx2.globalCompositeOperation='lighter';fx2.fillStyle=`rgba(190,210,255,${fflash})`;fx2.fillRect(0,0,innerWidth,innerHeight);fflash=Math.max(0,fflash-dt*3)}
+if(fp.length||fb.length||fflash>0||fdim>0)fraf=requestAnimationFrame(fxLoop);else{fraf=0;fx2.clearRect(0,0,innerWidth,innerHeight)}}
+const noiseBuf=d=>{const b=AC.createBuffer(1,Math.max(1,AC.sampleRate*d|0),AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return b};
+function nz(dur,f0,f1,vol,type){if(mute||!AC)return;try{const t=AC.currentTime,s=AC.createBufferSource(),f=AC.createBiquadFilter(),g2=AC.createGain();s.buffer=noiseBuf(dur);f.type=type||'lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur*.9);g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime(vol,t+.012);g2.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g2);g2.connect(AC.destination);s.start(t)}catch(e){}}
+function thunder(){nz(.25,7000,1500,.35,'highpass');nz(1.5,4000,120,.55,'lowpass')}
+function blast(){nz(.9,2400,60,.7,'lowpass');tone(52,.5,'sine',.45)}
 function timeFx(){const el0=tb()?$('tbox'):$('goal'),r=el0.getBoundingClientRect(),b=document.createElement('b');b.className='tfx';b.textContent=tb()?'⏱ +10 с':'⏱ +3 ходи';b.style.left=r.left+r.width/2+'px';b.style.top=r.top+r.height/2+'px';$('fx').appendChild(b);setTimeout(()=>b.remove(),1100);el0.classList.add('bump');setTimeout(()=>el0.classList.remove('bump'),600);pop(tb()?'⏱ +10 с':'⏱ +3 ходи')}
 function rotHint(){let n=0;try{n=+localStorage.getItem('blk-rot')||0}catch(e){}if(n<3){try{localStorage.setItem('blk-rot',n+1)}catch(e){}setTimeout(()=>pop('↻ Торкнись фігури, щоб повернути',1),500)}}
 function spawn(x,y,kind,color,n){const f=$('fx');for(let i=0;i<n;i++){const e=document.createElement('i'),a=Math.random()*6.28,d=22+Math.random()*46;e.className=kind;e.style.setProperty('--x',x+'px');e.style.setProperty('--y',y+'px');e.style.setProperty('--dx',Math.cos(a)*d+'px');e.style.setProperty('--dy',Math.sin(a)*d-14+'px');e.style.setProperty('--r',(Math.random()*540-270)+'deg');e.style.setProperty('--c',color);e.style.setProperty('--s',(5+Math.random()*7|0)+'px');if(kind==='fst')e.textContent='★';f.appendChild(e);setTimeout(()=>e.remove(),900)}}
@@ -412,7 +458,7 @@ const goal=v.t==='lines'?`Очисти ${v.n} ліній.`:v.t==='stones'?'Ро�
 const rows=[['Мета',goal]];
 if(!end){rows.push(['Перемога','Виконай мету'+(v.tl?` за ${fmt(v.tl)}`:` не більше ніж за ${v.mv} ходів`)+'.']);rows.push(['Поразка',(v.tl?'Закінчився час':'Закінчились ходи')+' або немає куди поставити фігури.']);rows.push(['Зірки',v.tl?'★★★ якщо лишилось понад половину часу, ★★ понад чверть.':'★★★ якщо лишилось понад половину ходів, ★★ понад чверть.'])}
 else rows.push(['Поразка','Немає куди поставити фігури.']);
-rows.push(['Фігури','Складність: '+hard+'. Торкнись фігури, щоб повернути її.']);rows.push(['Бонуси','За комбо спрацьовують самі: 💣 бомба, ⚡ хрест, ⏱ '+(v.tl?'+10 секунд':'+3 ходи')+'. На старті їх немає.']);
+rows.push(['Фігури','Складність: '+hard+'. Торкнись фігури, щоб повернути її.']);rows.push(['Бонуси',end?'За комбо спрацьовують самі: 💣 бомба і ⚡ хрест. На старті їх немає.':'За комбо спрацьовують самі: 💣 бомба, ⚡ хрест, ⏱ '+(v.tl?'+10 секунд':'+3 ходи')+'. На старті їх немає.']);
 let b=0;try{b=+localStorage.getItem('blk-'+(end?'endless':'advL'+i))||0}catch(e){}if(b)rows.push(['Твій рекорд',String(b)]);
 const L=$('bl');L.textContent='';rows.forEach(([k,t])=>{const r=document.createElement('div'),x=document.createElement('b'),y=document.createElement('span');r.className='br';x.textContent=k;y.textContent=t;if(k==='Мета'&&v.t==='color'){const s=document.createElement('i');s.className='sw';s.style.background=col(v.gc+1);y.appendChild(s)}r.append(x,y);L.appendChild(r)})}
 $('bgo').onclick=()=>{$('brief').hidden=true;start()};
